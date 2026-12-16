@@ -1,17 +1,10 @@
 # camelog
 
-A static blog generator written in OCaml. It turns a directory of markdown files and HTML templates into a static site.
+A static blog generator written in OCaml.
 
-## Installing
+## Dependencies
 
-Every push to `main` that passes the tests publishes a Linux x86_64 binary as the `latest` release:
-
-```
-curl -fL -o camelog https://github.com/hgluka/camelog/releases/download/latest/camelog-linux-x86_64
-chmod +x camelog
-```
-
-It needs the Oniguruma library at run time (`libonig5` on Debian and Ubuntu). Sites with math also need pandoc, and sites with TikZ figures need `latex` and `dvisvgm`. To build from source instead, see [Building](#building).
+To run camelog, `libonig5` is required for syntax highlighting and `pandoc`, `LaTeX` and `dvisvgm` are optional dependencies for math and  TikZ figure rendering.
 
 ## Usage
 
@@ -19,9 +12,9 @@ It needs the Oniguruma library at run time (`libonig5` on Debian and Ubuntu). Si
 camelog INPUT_DIR OUTPUT_DIR [-verbose]
 ```
 
-camelog renders each `.md` file into `OUTPUT_DIR` as `.html` and copies every other file as is. `-verbose` prints each page before building.
+camelog renders each `.md` file into `OUTPUT_DIR` as `.html` and copies every other file as is.
 
-Files and folders whose names start with `_` are never rendered or copied. They hold what the site is built from rather than what it publishes:
+Files and folders whose names start with `_` are never rendered or copied: 
 
 ```
 source/
@@ -48,15 +41,11 @@ Every folder with markdown files needs a `_template.html`. A template is an HTML
 <div id="page_content">inscribe:content</div>
 ```
 
-Any other name after `inscribe:` stops the build, so typos don't slip through.
-
 ## Posts
 
-Posts are markdown files under `INPUT_DIR/posts/`. Name them `YYYY-MM-DD-some-title.md` and camelog sorts the post list by that date and shows it next to the title.
+Posts are markdown files under `INPUT_DIR/posts/`. If the file names contain dates like `YYYY-MM-DD-some-title.md`, camelog sorts the post list by that date and shows it next to the title.
 
 A page's title comes from its first line starting with `##`, without the `#`s. Without one, the file name is the title.
-
-Unfinished posts go in `INPUT_DIR/_drafts/`. To publish one, move it to `posts/` with a date prefix.
 
 Markdown is rendered with [cmarkit](https://erratique.ch/software/cmarkit). Raw HTML passes through.
 
@@ -79,32 +68,23 @@ See [the previous post](seek:2020-03-29-prijavite-se-za-plmw.md).
 ![screenshot](seek:procsland_screenshot.png)
 ```
 
-The build stops with an error if a `seek:` link matches no file or more than one, or if it contains a `/` without starting with one.
+The build stops with an error if a `seek:` link matches no file, matches more than one file, or if it contains a `/` without starting with one.
 
 ## Code highlighting
 
-Fenced code blocks are highlighted at build time with [hilite](https://github.com/patricoferris/hilite) and TextMate grammars, the format VS Code uses. No JavaScript is needed on the page.
+Code blocks are highlighted at build time with [hilite](https://github.com/patricoferris/hilite) and TextMate grammars, the format VS Code uses.
 
-hilite includes grammars for OCaml, dune, opam, shell and diff. For other languages, put TextMate grammar `.json` files in `INPUT_DIR/_grammars/`. [Shiki's grammar collection](https://github.com/shikijs/textmate-grammars-themes/tree/main/packages/tm-grammars) is a good source; keep each grammar's license next to it.
+hilite includes grammars for OCaml, dune, opam, shell and diff. For other languages, put TextMate grammar `.json` files in `INPUT_DIR/_grammars/`. [Shiki's grammar collection](https://github.com/shikijs/textmate-grammars-themes/tree/main/packages/tm-grammars) is a good source.
 
-A block's language is matched against each grammar's `name`, then its `fileTypes`, so ```` ```racket ```` and ```` ```rkt ```` can both find a Racket grammar. Blocks in other languages are rendered as plain code.
-
-Each token becomes a `<span>` whose class is the block's language followed by the token's TextMate scope, like `racket-keyword-control` or `ocaml-string-quoted-double`. A stylesheet can match scopes for every language at once:
-
-```css
-pre code [class*="-comment"] { color: #928374; }
-pre code [class*="-keyword"] { color: #fb4934; }
-```
+A block's language is matched against each grammar's `name` or `fileTypes`, so ```` ```racket ```` and ```` ```rkt ```` can both find a Racket grammar.
 
 ## Math
 
-`$...$` (inline), `$$...$$` (display) and ```` ```math ```` blocks are converted to MathML at build time by [pandoc](https://pandoc.org), which must be on `PATH` for sites that use math. Browsers render MathML natively, so pages need no math JavaScript or fonts.
-
-pandoc understands most of LaTeX math, including `aligned`, matrices and `cases`. A formula it can't convert stops the build with pandoc's message and the page's path. To write a literal dollar sign in text, use `\$`.
+`$...$` (inline), `$$...$$` (display) and ```` ```math ```` blocks are converted to MathML at build time by [pandoc](https://pandoc.org), which must be on `PATH` for sites that use math.
 
 ## TikZ figures
 
-```` ```tikz ```` blocks are compiled with `latex` and `dvisvgm` at build time and inlined as SVG, so figures need no JavaScript or images. The block holds the picture itself, for example a `tikzpicture` or a `tikz-cd` diagram:
+```` ```tikz ```` blocks are compiled with `latex` and `dvisvgm` at build time and inlined as SVG. The block holds the picture itself, for example a `tikzpicture` or a `tikz-cd` diagram:
 
 ````markdown
 ```tikz
